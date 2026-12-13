@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEO OVERTHINKER 3.0 - LIVE API</title>
+<style>
+  :root {
+    --primary: #7c4dff;
+    --primary-dark: #5e35b1;
+    --bg: #f3f0ff;
+    --card: #ffffff;
+    --text: #2d264b;
+    --muted: #7e789c;
+    --green: #00c853;
+    --red: #ff1744;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
+  body { background: var(--bg); color: var(--text); display: flex; justify-content: center; padding-bottom: 70px; }
+  .app { width: 100%; max-width: 420px; padding: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 10px 14px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .logo { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .bname { font-weight: 900; font-size: 14px; }
+  .vtag { background: var(--primary); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+  .pill { background: #ede7f6; color: var(--primary-dark); font-weight: 900; font-size: 13px; padding: 6px 12px; border-radius: 12px; }
+  .modes { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mbtn { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: 800; font-size: 12px; background: #e6e0ff; color: var(--muted); }
+  .mbtn.active { background: var(--primary); color: #fff; }
+  .pcard { background: var(--card); border-radius: 20px; padding: 16px; text-align: center; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+  .phead { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .pres { font-size: 36px; font-weight: 900; margin: 4px 0; }
+  .pres.big { color: #ff6d00; }
+  .pres.small { color: #d50000; }
+  .pres.wait { color: var(--muted); font-size: 26px; }
+  .timer { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .srv { display: inline-block; background: #f3f0ff; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px; margin-bottom: 12px; }
+  .pwrap { width: 100%; height: 6px; background: #ede7f6; border-radius: 10px; overflow: hidden; }
+  .pbar { height: 100%; width: 100%; background: var(--primary); transition: width 0.5s linear; }
+  .ccard { background: var(--card); border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+  .sbtn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #8e6cef, #651fff); color: #fff; font-size: 15px; font-weight: 900; }
+  .sbtn.run { background: linear-gradient(135deg, #ff5252, #d50000); }
+  .rrow { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .binfo { font-size: 11px; font-weight: 800; color: var(--primary); }
+  .rbtn { background: #fff; color: var(--red); border: 1px solid #ffcdd2; padding: 5px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .sbox { background: var(--card); padding: 12px; border-radius: 16px; text-align: center; border: 1px solid #ede7f6; }
+  .slbl { font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .sval { font-size: 17px; font-weight: 900; }
+  .sval.profit { color: var(--green); }
+  .sval.loss { color: var(--red); }
+  .lcard { background: var(--card); border-radius: 18px; padding: 12px; }
+  .lhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ltitle { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .cbtn { background: #ffebee; color: var(--red); border: none; padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+  .console { background: #1e1b2e; color: #e0def4; border-radius: 12px; padding: 10px; height: 140px; overflow-y: auto; font-family: monospace; font-size: 11px; line-height: 1.5; }
+  .lentry { border-bottom: 1px solid rgba(255,255,255,0.06); padding: 2px 0; }
+  .win { color: #00e676; }
+  .loss { color: #ff5252; }
+  .pred { color: #82b1ff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div><div class="bname">OVERTHINKER</div><span class="vtag">3.0 LIVE</span></div>
+    </div>
+    <div class="pill" id="walletEl">₹1500.00</div>
+  </div>
+  <div class="modes">
+    <button class="mbtn active" id="btn30S" onclick="setMode('30S')">WINGO 30S (FAST)</button>
+    <button class="mbtn" id="btn1M" onclick="setMode('1M')">WINGO 1M (MIN)</button>
+  </div>
+  <div class="pcard">
+    <div class="phead"><span>🔮 PREDICTION</span><span id="periodEl">#---</span></div>
+    <div class="pres wait" id="predEl">WAIT...</div>
+    <div class="timer" id="timerEl">30s</div>
+    <div class="srv" id="srvEl">leo_live_30s</div>
+    <div class="pwrap"><div class="pbar" id="barEl"></div></div>
+  </div>
+  <div class="ccard">
+    <button class="sbtn" id="botBtn" onclick="toggleBot()">▶ START DEMO BOT</button>
+    <div class="rrow">
+      <span class="binfo" id="nextEl">NEXT BET: ₹1 (LV1)</span>
+      <button class="rbtn" onclick="resetAll()">RESET (₹1500)</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="sbox"><div class="slbl">BETS</div><div class="sval" id="betsEl">0</div></div>
+    <div class="sbox"><div class="slbl">W / L</div><div class="sval" id="wlEl">0 / 0</div></div>
+    <div class="sbox"><div class="slbl">P&L</div><div class="sval profit" id="plEl">+₹0.00</div></div>
+    <div class="sbox"><div class="slbl">LEVEL</div><div class="sval" id="lvEl">LV1</div></div>
+    <div class="sbox"><div class="slbl">HIGH (MAX LV)</div><div class="sval" id="highEl">LV1</div></div>
+    <div class="sbox"><div class="slbl">RUN TIME</div><div class="sval" id="timeEl">00:00:00</div></div>
+  </div>
+  <div class="lcard">
+    <div class="lhead"><span class="ltitle">📋 LIVE API LOG (10-LEVEL ×2)</span><button class="cbtn" onclick="clearLog()">CLEAR</button></div>
+    <div class="console" id="logEl"><div class="lentry">Connecting to Live WinGo API...</div></div>
+  </div>
+</div>
+<script>
+const BASE_HOST = "https://draw." + "ar-lottery01.com";
+const API_URLS = {
+  '30S': BASE_HOST + "/WinGo/WinGo_30S/GetHistoryIssuePage.json",
+  '1M': BASE_HOST + "/WinGo/WinGo_1M/GetHistoryIssuePage.json"
+};
+
+const LEVELS = new Array(1, 2, 4, 8, 16, 32, 64, 128, 256, 512);
+const START_BAL = 1500.00;
+
+let mode = '30S', running = false, lv = 1, highLv = 1;
+let bets = 0, win = 0, loss = 0, pl = 0, bal = START_BAL, secs = 0;
+let lastIssue = null, curPred = "WAIT...", nextIss = null, activeBet = null;
+let liveConnected = false, isFetching = false, errLogged = false;
+
+function log(msg, cls) {
+  const el = document.getElementById('logEl');
+  const t = new Date().toTimeString().split(' ')[0];
+  el.innerHTML = '<div class="lentry ' + (cls || '') + '">' + t + ' ' + msg + '</div>' + el.innerHTML;
+  if (el.children.length > 50) el.removeChild(el.lastChild);
+}
+
+function clearLog() { document.getElementById('logEl').innerHTML = ''; }
+
+function setMode(m) {
+  if (mode === m) return;
+  mode = m;
+  document.getElementById('btn30S').classList.toggle('active', m === '30S');
+  document.getElementById('btn1M').classList.toggle('active', m === '1M');
+  document.getElementById('srvEl').innerText = m === '30S' ? 'leo_live_30s' : 'leo_live_1m';
+  lastIssue = null; activeBet = null; curPred = "WAIT..."; liveConnected = false; errLogged = false;
+  document.getElementById('predEl').innerText = 'WAIT...';
+  document.getElementById('predEl').className = 'pres wait';
+  document.getElementById('periodEl').innerText = '#---';
+  log('Switched to WinGo ' + m);
+  fetchLoop();
+}
+
+function toggleBot() {
+  running = !running;
+  const btn = document.getElementById('botBtn');
+  if (running) {
+    btn.innerText = '⏹ STOP DEMO BOT';
+    btn.classList.add('run');
+    log('▶ Bot STARTED. Bal: ₹' + bal.toFixed(2));
+    if (!activeBet && nextIss && (curPred === "BIG" || curPred === "SMALL")) {
+      placeBet(nextIss, curPred);
+    }
+  } else {
+    btn.innerText = '▶ START DEMO BOT';
+    btn.classList.remove('run');
+    if (activeBet) { bal += activeBet.amt; activeBet = null; renderUI(); }
+    log('⏹ Bot STOPPED.');
+  }
+}
+
+function resetAll() {
+  lv = 1; highLv = 1; bets = 0; win = 0; loss = 0; pl = 0; bal = START_BAL; secs = 0; activeBet = null;
+  document.getElementById('timeEl').innerText = "00:00:00";
+  renderUI();
+  log('🔄 RESET: ₹1500.00 | Max LV1');
+}
+
+function tick() {
+  if (running) {
+    secs++;
+    const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+    const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    document.getElementById('timeEl').innerText = h + ':' + m + ':' + s;
+  }
+  const s = new Date().getSeconds();
+  const inv = mode === '30S' ? 30 : 60;
+  const rem = inv - (s % inv);
+  document.getElementById('timerEl').innerText = rem + 's';
+  document.getElementById('barEl').style.width = ((rem / inv) * 100) + '%';
+}
+
+function getSize(n) {
+  return parseInt(n, 10) >= 5 ? "BIG" : "SMALL";
+}
+
+function analyzeTrendAndPredict(history) {
+  if (!history || history.length === 0) return "WAIT...";
+  if (history.length < 5) {
+    return getSize(history.at(0).number) === "BIG" ? "SMALL" : "BIG";
+  }
+  const sizes = history.slice(0, 5).map(function(item) { return getSize(item.number); });
+  const first = sizes.at(0);
+  const bigCount = sizes.filter(function(s) { return s === "BIG"; }).length;
+  const smallCount = sizes.filter(function(s) { return s === "SMALL"; }).length;
+
+  if (sizes.at(0) === sizes.at(1) && sizes.at(1) === sizes.at(2)) return first;
+  if (sizes.at(0) !== sizes.at(1) && sizes.at(1) !== sizes.at(2) && sizes.at(2) !== sizes.at(3)) {
+    return first === "BIG" ? "SMALL" : "BIG";
+  }
+  if (bigCount >= 4) return "BIG";
+  if (smallCount >= 4) return "SMALL";
+  return first === "BIG" ? "SMALL" : "BIG";
+}
+
+function placeBet(iss, pred) {
+  const amt = LEVELS.at(lv - 1);
+  const shortIss = "..." + String(iss).slice(-5);
+  if (bal >= amt) {
+    bal -= amt;
+    activeBet = { iss: String(iss), pred: pred, amt: amt, lv: lv };
+    if (lv > highLv) highLv = lv;
+    log('🔮 ' + pred + ' for ' + shortIss + ' [LV' + lv + ' - ₹' + amt + ']', 'pred');
+    renderUI();
+  } else {
+    log('🛑 Low Bal (₹' + bal.toFixed(2) + ') for LV' + lv + '! Stopped.', 'loss');
+    if (running) toggleBot();
+  }
+}
+
+async function fetchSmart(targetUrl) {
+  const freshUrl = targetUrl + "?ts=" + Date.now();
+  const proxy1 = "https://corsproxy." + "io/?" + encodeURIComponent(freshUrl);
+  const proxy2 = "https://api." + "allorigins.win/raw?url=" + encodeURIComponent(freshUrl);
+  const routes = new Array(freshUrl, proxy1, proxy2);
+
+  for (let i = 0; i < routes.length; i++) {
+    try {
+      const res = await fetch(routes.at(i));
+      if (!res.ok) continue;
+      const json = await res.json();
+      const list = json && json.data && json.data.list;
+      if (Array.isArray(list) && list.length > 0) return list;
+    } catch (_) {}
+  }
+  return null;
+}
+
+async function fetchLoop() {
+  if (isFetching) return;
+  isFetching = true;
+  try {
+    const history = await fetchSmart(API_URLS[mode]);
+    if (!history) {
+      if (!errLogged) {
+        log('⚠️ Network/CORS blocked! Try Chrome browser.', 'loss');
+        errLogged = true;
+      }
+      return;
+    }
+
+    if (!liveConnected) {
+      log('✅ Live WinGo ' + mode + ' Connected!', 'win');
+      liveConnected = true;
+      errLogged = false;
+    }
+
+    const latest = history.at(0);
+    const latestIssue = String(latest.issueNumber);
+    const nIss = (BigInt(latestIssue) + 1n).toString();
+
+    nextIss = nIss;
+    document.getElementById('periodEl').innerText = "#" + nIss;
+
+    if (lastIssue !== latestIssue) {
+      if (activeBet && activeBet.iss === latestIssue) {
+        const actual = getSize(latest.number);
+        const sIss = "..." + latestIssue.slice(-5);
+        bets++;
+        if (activeBet.pred === actual) {
+          const profit = activeBet.amt * 0.96;
+          win++; bal += (activeBet.amt + profit); pl = bal - START_BAL;
+          log('✅ ' + sIss + ': pred ' + activeBet.pred + ', actual ' + actual + ' (+₹' + profit.toFixed(2) + ')', 'win');
+          lv = 1;
+        } else {
+          loss++; pl = bal - START_BAL;
+          log('❌ ' + sIss + ': pred ' + activeBet.pred + ', actual ' + actual + ' (-₹' + activeBet.amt + ')', 'loss');
+          if (lv < 10) { lv++; if (lv > highLv) highLv = lv; }
+          else { log('⚠️ Max LV10 reached! Reset to LV1.', 'loss'); lv = 1; }
+        }
+        activeBet = null;
+        renderUI();
+      }
+
+      curPred = analyzeTrendAndPredict(history);
+      const pEl = document.getElementById('predEl');
+      pEl.innerText = curPred === "BIG" ? "Big" : "Small";
+      pEl.className = 'pres ' + curPred.toLowerCase();
+
+      if (running) placeBet(nIss, curPred);
+      lastIssue = latestIssue;
+    }
+  } finally {
+    isFetching = false;
+  }
+}
+
+function renderUI() {
+  document.getElementById('walletEl').innerText = '₹' + bal.toFixed(2);
+  document.getElementById('nextEl').innerText = 'NEXT BET: ₹' + LEVELS.at(lv - 1) + ' (LV' + lv + ')';
+  document.getElementById('betsEl').innerText = bets;
+  document.getElementById('wlEl').innerText = win + ' / ' + loss;
+  const plEl = document.getElementById('plEl');
+  plEl.innerText = (pl >= 0 ? '+' : '-') + '₹' + Math.abs(pl).toFixed(2);
+  plEl.className = 'sval ' + (pl >= 0 ? 'profit' : 'loss');
+  document.getElementById('lvEl').innerText = 'LV' + lv;
+  document.getElementById('highEl').innerText = 'LV' + highLv;
+}
+
+setInterval(tick, 1000);
+setInterval(fetchLoop, 2000);
+tick();
+fetchLoop();
+</script>
+</body>
+</html>
